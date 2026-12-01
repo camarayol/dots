@@ -1,0 +1,5 @@
+{
+    "tui.select.up": [ "up", "alt+k" ],
+    "tui.select.down": [ "down", "alt+j" ],
+    "tui.input.newLine": [ "shift+enter", "ctrl+j" ]
+}
