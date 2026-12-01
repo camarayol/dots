@@ -144,3 +144,10 @@ vim.pack.add(specs, opts)
     diffput            " 将当前 buffer 中光标处的差异内容推送到另一 buffer 中
     diffpatch $patch   " 将 $patch 文件内容应用到当前 buffer 中
     ```
+
+### search
+
+```vim
+" 在 line:3 到 line:5 之间查找 'something'
+/\%>3lsomething\%<5l
+```

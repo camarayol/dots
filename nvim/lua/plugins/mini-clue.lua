@@ -20,6 +20,7 @@ M.config = vim.schedule_wrap(function()
             { mode = 'n',          keys = '[' },
             { mode = 'n',          keys = ']' },
             { mode = 'n',          keys = 'm' },
+            { mode = 'n',          keys = 'd' },
             { mode = 'x',          keys = 'i' },
             { mode = 'x',          keys = 'a' },
             { mode = { 'i', 'c' }, keys = '<C-r>' },
@@ -31,6 +32,16 @@ M.config = vim.schedule_wrap(function()
             miniclue.gen_clues.registers(),
             miniclue.gen_clues.windows(),
             miniclue.gen_clues.z(),
+            {
+                { mode = 'n', keys = 'diw', desc = 'Delete inner word' },
+                { mode = 'n', keys = 'daw', desc = 'Delete a word' },
+                { mode = 'n', keys = 'diW', desc = 'Delete inner WORD' },
+                { mode = 'n', keys = 'daW', desc = 'Delete a WORD' },
+                { mode = 'n', keys = 'dib', desc = 'Delete inner `(` `)` block' },
+                { mode = 'n', keys = 'dab', desc = 'Delete a `(` `)` block' },
+                { mode = 'n', keys = 'diB', desc = 'Delete inner `{` `}` block' },
+                { mode = 'n', keys = 'daB', desc = 'Delete a `{` `}` block' },
+            }
         }
     }
 
