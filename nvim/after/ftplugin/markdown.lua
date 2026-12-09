@@ -5,16 +5,23 @@ local cr = vim.fn.maparg('<CR>', 'i', false, true)
 local function feedkeys(key) vim.api.nvim_feedkeys(vim.keycode(key), 'nt', false) end
 
 local function check_bullet_list()
+    local col  = vim.api.nvim_win_get_cursor(0)[2]
     local line = vim.api.nvim_get_current_line()
-    local _, marker, content = line:match('^(%s*)(%d+)%.%s*(.*)$')
+    -- ordered list
+    local indent, marker, content = line:match('^(%s*)(%d+)%.%s*(.*)$')
 
-    local nmarker
+    local nmarker = nil
 
     if marker then
         nmarker = (marker + 1) .. '. '
     else
-        _, marker, content = line:match('^(%s*)([-+*])%s*(.*)$')
-        nmarker = marker and (marker .. ' ')
+        -- unordered list
+        indent, marker, content = line:match('^(%s*)([-+*])%s*(.*)$')
+        nmarker = marker and (marker .. ' ') or nil
+    end
+
+    if nmarker and col < #indent + #marker then
+        return nil
     end
 
     return nmarker, content
