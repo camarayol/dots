@@ -319,7 +319,7 @@ vim.api.nvim_create_autocmd('User', {
         local buffer = ev.data and ev.data.buffer
         if buffer == vim.api.nvim_get_current_buf() then
             components.update { 'branch', 'diff' }
-            vim.cmd('redrawstatus')
+            vim.cmd.redrawstatus()
         end
     end
 })

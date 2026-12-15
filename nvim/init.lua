@@ -3,13 +3,9 @@ require('options')
 
 require('packer') {
     require('plugins.blink-cmp'),
-    require('plugins.codecompanion'),
     require('plugins.gitsigns'),
     require('plugins.mini-clue'),
     require('plugins.nvim-luasnip'),
-    require('plugins.render-markdown'),
     require('plugins.nvim-treesitter'),
-    require('plugins.pi'),
     require('plugins.snacks'),
-    require('plugins.vim-visual-multi'),
 }

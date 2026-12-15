@@ -40,26 +40,24 @@ if core.hasfeature('mac') and vim.fn.executable('Squirrel') then
 end
 
 -- multicursor
-if core.hasfeature('nvim-0.13') then
-    vim.api.nvim_create_autocmd('ModeChanged', {
-        group = vim.api.nvim_create_augroup("core.MultiCursorHl", { clear = true }),
-        callback = function(ev)
-            if not core.hasmcursor() then return end
+vim.api.nvim_create_autocmd('ModeChanged', {
+    group = vim.api.nvim_create_augroup("core.MultiCursorHl", { clear = true }),
+    callback = function(ev)
+        if not core.hasmcursor() then return end
 
-            local newmode = vim.v.event.new_mode
+        local newmode = vim.v.event.new_mode
 
-            local visual, mcursor = '#3E4452', '#61AFEF'
+        local visual, mcursor = '#3E4452', '#61AFEF'
 
-            if newmode == 'i' then
-                mcursor = '#7F848E'
-            elseif newmode == 'v' or newmode == 'V' or newmode == '\22' then
-                visual, mcursor = '#745E7A', '#745E7A'
-            end
-
-            core.hl { ['Visual'] = { bg = visual }, ['MCursor'] = { bg = mcursor } }
+        if newmode == 'i' then
+            mcursor = '#7F848E'
+        elseif newmode == 'v' or newmode == 'V' or newmode == '\22' then
+            visual, mcursor = '#745E7A', '#745E7A'
         end
-    })
-end
+
+        core.hl { ['Visual'] = { bg = visual }, ['MCursor'] = { bg = mcursor } }
+    end
+})
 
 -- auto start treesitter
 vim.api.nvim_create_autocmd('FileType', {

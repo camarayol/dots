@@ -107,9 +107,7 @@ core.sk('x', 'n', function()
 end)
 
 --- multicursor
-if core.hasfeature('nvim-0.13') then
-    core.sk('x', 'iq', 'Qi', { desc = 'Multicursor insert' })
-end
+core.sk('x', 'iq', 'Qi', { desc = 'Multicursor insert' })
 
 -- Command
 core.sk('c', '<M-h>', '<Left>')
