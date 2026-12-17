@@ -1,0 +1,8 @@
+---
+name: rime
+version: "2023-11-13"
+import_tables:
+  - dicts/cn/8105
+  - dicts/cn/base
+  - dicts/cn/ext
+...
