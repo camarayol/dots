@@ -1,0 +1,7 @@
+---
+name: en
+version: "2023-05-09"
+import_tables:
+  - dicts/en/en_ext
+  - dicts/en/en_base
+...

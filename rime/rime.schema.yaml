@@ -1,0 +1,225 @@
+schema:
+  schema_id: rime
+  name: rime
+  version: "2024-02-25"
+  dependencies:
+    - en
+    - radical
+
+  # weasel
+  icon: icons/zh.ico
+  ascii_icon: icons/en.ico
+
+switches:
+  - name: ascii_mode
+    reset: 1
+    states: [ 中, 英 ]
+  - name: ascii_punct
+    states: [ 全, 半 ]
+  - name: traditionalization
+    states: [ 简, 繁 ]
+
+engine:
+  # 输入引擎: 逐级执行直到某个引擎返回已执行则跳过后续引擎
+  processors:
+    - lua_processor@*jkascii
+    - lua_processor@*select_character
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+
+  # 分词引擎 逐级执行直到某个引擎返回已执行则跳过后续引擎
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - affix_segmentor@radical
+    - punct_segmentor
+    - fallback_segmentor
+
+  # 翻译引擎 根据输入内容输出候选词 逐级执行所有引擎
+  translators:
+    - punct_translator
+    - script_translator
+    - table_translator@en
+    - table_translator@cn_en
+    - table_translator@radical
+    - table_translator@userdict
+    - lua_translator@*datetime
+    - lua_translator@*unicode
+    - lua_translator@*number_translator
+
+  # 过滤引擎 排序/去重等 逐级执行所有引擎
+  filters:
+    - simplifier@traditionalize
+    - reverse_lookup_filter@radical_reverse_lookup
+    - lua_filter@*v_filter
+    - lua_filter@*autocap_filter
+    - lua_filter@*long_word_filter
+    - lua_filter@*search@radical
+    - uniquifier
+
+translator:
+  dictionary: rime
+  enable_word_completion: true
+  initial_quality: 1.2
+  preedit_format:
+    - xform/([jqxy])v/$1u/
+    - xform/([nl])v/$1ü/
+    - xform/([nl])ue/$1üe/
+
+# 拼写规则
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA`
+  delimiter: " '"
+  algebra:
+    - abbrev/^([a-z]).+$/$1/
+    - abbrev/^([zcs]h).+$/$1/
+    # u/v
+    - derive/^([nl])ve$/$1ue/
+    - derive/^([jqxy])u/$1v/
+    - derive/^([nl])ue$/$1ve/
+    - derive/^([jqxy])v/$1u/
+    # hzi/zih → zhi
+    - derive/([zcs])h(a|e|i|u|ai|ei|an|en|ou|uo|ua|un|ui|uan|uai|uang|ang|eng|ong)$/h$1$2/
+    - derive/([zcs])h([aeiu])$/$1$2h/
+    # ai
+    - derive/^([wghk])ai$/$1ia/
+    # ei
+    - derive/([wfghkz])ei$/$1ie/
+    # ie
+    - derive/([jqx])ie$/$1ei/
+    # ao
+    - derive/([rtypsdghklzcbnm])ao$/$1oa/
+    # ou
+    - derive/([ypfm])ou$/$1uo/
+    # ang
+    - derive/([wrtypsdfghklzcbnm])ang$/$1nag/
+    - derive/([wrtypsdfghklzcbnm])ang$/$1agn/
+    # eng
+    - derive/([wrtpsdfghklzcbnm])eng$/$1neg/
+    - derive/([wrtpsdfghklzcbnm])eng$/$1egn/
+    # ing
+    - derive/([qtypdjlxbnm])ing$/$1nig/
+    - derive/([qtypdjlxbnm])ing$/$1ign/
+    # ong
+    - derive/([rtysdghklzcn])ong$/$1nog/
+    - derive/([rtysdghklzcn])ong$/$1ogn/
+    # iao
+    - derive/([qtpdjlxbnm])iao$/$1ioa/
+    - derive/([qtpdjlxbnm])iao$/$1oia/
+    # ui
+    - derive/([rtsghkzc])ui$/$1iu/
+    # iu
+    - derive/([qjlxnm])iu$/$1ui/
+    # iang
+    - derive/([qjlxn])iang$/$1aing/
+    - derive/([qjlxn])iang$/$1inag/
+    # ua
+    - derive/([g|k|h|zh|sh])ua$/$1au/
+    # uai
+    - derive/([g|h|k|zh|ch|sh])uai$/$1aui/
+    - derive/([qrtysdghjklzxcn])uan$/$1aun/
+    # ue
+    - derive/([nlyjqx])ue$/$1eu/
+    # uang
+    - derive/([g|h|k|zh|ch|sh])uang$/$1aung/
+    - derive/([g|h|k|zh|ch|sh])uang$/$1uagn/
+    - derive/([g|h|k|zh|ch|sh])uang$/$1unag/
+    - derive/([g|h|k|zh|ch|sh])uang$/$1augn/
+    # iong
+    - derive/([jqx])iong$/$1inog/
+    - derive/([jqx])iong$/$1oing/
+    - derive/([jqx])iong$/$1iogn/
+    - derive/([jqx])iong$/$1oign/
+    # do → dou|dong
+    - derive/([rtsdghkzc])o(u|ng)$/$1o/
+    # lon → long
+    - derive/(.+)ong$/$1on/
+    # ten → teng
+    - derive/([tl])eng$/$1en/
+    # lng → lang、leng、ling、long
+    - derive/([qwrtypsdfghjklzxcbnm])([aeio])ng$/$1ng/
+
+en:
+  dictionary: en
+  enable_sentence: false
+  enable_user_dict: false
+  initial_quality: 1.1
+  comment_format:
+    - xform/.*//
+
+cn_en:
+  dictionary: ""
+  user_dict: dicts/en/cn_en
+  db_class: stabledb
+  enable_completion: true
+  enable_sentence: false
+  initial_quality: 0.5
+  comment_format:
+    - xform/^.+$//
+
+userdict:
+  dictionary: ""
+  user_dict: dicts/userdict
+  db_class: tabledb
+  enable_completion: false
+  enable_sentence: false
+  initial_quality: 99
+
+# 切换简繁后自动进行转换的输入标记
+traditionalize:
+  option_name: traditionalization
+  opencc_config: s2t.json
+  tips: none
+  tags: [ abc, number, lunar ]
+
+radical:
+  tag: radical
+  prefix: "uU"
+  dictionary: radical
+  enable_user_dict: false
+  tips: "  〔拆字〕"
+  comment_format:
+    - erase/^.*$//
+
+radical_reverse_lookup:
+  tags: [ radical ]
+  dictionary: kMandarin
+  comment_format:
+   - xform/^/(/
+   - xform/$/)/
+
+punctuator:
+  import_preset: default
+
+# 将满足匹配规则的输入进行标记
+recognizer:
+  import_preset: default
+  patterns:
+    punct:   "^v([0-9]|10|[A-Za-z]+)$"
+    radical: "^uU[a-z]+$"
+    unicode: "^U[a-f0-9]+"
+    number:  "^R[0-9]+[.]?[0-9]*"
+    lunar:   "^N[0-9]{1,8}"
+
+key_binder:
+  import_preset: default
+
+editor:
+  bindings:
+    space: confirm
+    Escape: cancel
+    Delete: delete
+    BackSpace: revert
+    Return: commit_raw_input
+    Shift+Return: commit_script_text
+    Control+Shift+Return: commit_comment
+    Control+BackSpace: back_syllable
+    Shift+Delete: delete_candidate
+    Control+Delete: delete_candidate

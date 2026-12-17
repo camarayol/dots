@@ -14,8 +14,8 @@ tools/glance/bookmarks.yml
 
 rime/sync
 rime/build
+rime/dicts
+rime/*.userdb
 rime/user.yaml
-rime/rime_ice.userdb
-rime/custom_phrase.txt
 rime/installation.yaml
 

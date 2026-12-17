@@ -1,163 +1,103 @@
-﻿-- 来源 https://github.com/yanhuacuo/98wubi-tables > http://98wb.ysepan.com/
--- 数字、金额大写
--- 触发前缀默认为 recognizer/patterns/number 的第 2 个字符，即 R
+-- 数字、金额大写（R 开头）
+-- 触发前缀需与 schema 中 recognizer/patterns/number 保持一致
+local KEYWORD = 'R'
 
-local function splitNumPart(str)
-    local part = {}
-    part.int, part.dot, part.dec = string.match(str, "^(%d*)(%.?)(%d*)")
-    return part
-end
+local DIGITS = {
+    { '〇', '一', '二', '三', '四', '五', '六', '七', '八', '九' },
+    { '零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖' },
+}
 
-local function GetPreciseDecimal(nNum, n)
-    if type(nNum) ~= "number" then nNum = tonumber(nNum) end
-    n = n or 0;
-    n = math.floor(n)
-    if n < 0 then n = 0 end
-    local nDecimal = 10 ^ n
-    local nTemp = math.floor(nNum * nDecimal);
-    local nRet = nTemp / nDecimal;
-    return nRet;
-end
+local UNITS = { { '', '十', '百', '千' }, { '', '拾', '佰', '仟' } }
 
-local function decimal_func(str, posMap, valMap)
-    local dec
-    posMap = posMap or { [1] = "角", [2] = "分", [3] = "厘", [4] = "毫" }
-    valMap = valMap or { [0] = "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" }
-    if #str > 4 then dec = string.sub(tostring(str), 1, 4) else dec = tostring(str) end
-    dec = string.gsub(dec, "0+$", "")
+local BIG = { { '万', '亿' }, { '萬', '億' } }
 
-    if dec == "" then return "整" end
+local POS = { '角', '分', '厘', '毫' }
 
-    local result = ""
-    for pos = 1, #dec do
-        local val = tonumber(string.sub(dec, pos, pos))
-        if val ~= 0 then result = result .. valMap[val] .. posMap[pos] else result = result .. valMap[val] end
-    end
-    result = result:gsub(valMap[0] .. valMap[0], valMap[0])
-    return result:gsub(valMap[0] .. valMap[0], valMap[0])
-end
-
--- 把数字串按千分位四位数分割，进行转换为中文
-local function formatNum(num, t)
-    local digitUnit, wordFigure
-    local result = ""
-    num = tostring(num)
-    if tonumber(t) < 1 then digitUnit = { "", "十", "百", "千" } else digitUnit = { "", "拾", "佰", "仟" } end
-    if tonumber(t) < 1 then
-        wordFigure = { "〇", "一", "二", "三", "四", "五", "六", "七", "八", "九" }
-    else
-        wordFigure = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" }
-    end
-    if string.len(num) > 4 or tonumber(num) == 0 then return wordFigure[1] end
-    local lens = string.len(num)
-    for i = 1, lens do
-        local n = wordFigure[tonumber(string.sub(num, -i, -i)) + 1]
-        if n ~= wordFigure[1] then result = n .. digitUnit[i] .. result else result = n .. result end
-    end
-    result = result:gsub(wordFigure[1] .. wordFigure[1], wordFigure[1])
-    result = result:gsub(wordFigure[1] .. "$", "")
-    result = result:gsub(wordFigure[1] .. "$", "")
-
-    return result
-end
-
--- 数值转换为中文
-local function number2cnChar(num, flag, digitUnit, wordFigure) --flag=0中文小写反之为大写
-    local result = ""
-
-    if tonumber(flag) < 1 then
-        digitUnit = digitUnit or { [1] = "万", [2] = "亿" }
-        wordFigure = wordFigure or { [1] = "〇", [2] = "一", [3] = "十", [4] = "元" }
-    else
-        digitUnit = digitUnit or { [1] = "万", [2] = "亿" }
-        wordFigure = wordFigure or { [1] = "零", [2] = "壹", [3] = "拾", [4] = "元" }
-    end
-    local lens = string.len(num)
-    if lens < 5 then
-        result = formatNum(num, flag)
-    elseif lens < 9 then
-        result = formatNum(string.sub(num, 1, -5), flag) .. digitUnit[1] .. formatNum(string.sub(num, -4, -1), flag)
-    elseif lens < 13 then
-        result = formatNum(string.sub(num, 1, -9), flag) ..
-            digitUnit[2] ..
-            formatNum(string.sub(num, -8, -5), flag) .. digitUnit[1] .. formatNum(string.sub(num, -4, -1), flag)
-    else
-        result = ""
-    end
-
-    result = result:gsub("^" .. wordFigure[1], "")
-    result = result:gsub(wordFigure[1] .. digitUnit[1], "")
-    result = result:gsub(wordFigure[1] .. digitUnit[2], "")
-    result = result:gsub(wordFigure[1] .. wordFigure[1], wordFigure[1])
-    result = result:gsub(wordFigure[1] .. "$", "")
-    if lens > 4 then result = result:gsub("^" .. wordFigure[2] .. wordFigure[3], wordFigure[3]) end
-    if result ~= "" then result = result .. wordFigure[4] else result = "数值超限！" end
-
-    return result
-end
-
-local function number2zh(num, t)
-    local result, wordFigure
-    result = ""
-    if tonumber(t) < 1 then
-        wordFigure = { "〇", "一", "二", "三", "四", "五", "六", "七", "八", "九" }
-    else
-        wordFigure = { "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" }
-    end
-    if tostring(num) == nil then return "" end
-    for pos = 1, string.len(num) do
-        result = result .. wordFigure[tonumber(string.sub(num, pos, pos) + 1)]
-    end
-    result = result:gsub(wordFigure[1] .. wordFigure[1], wordFigure[1])
-    return result:gsub(wordFigure[1] .. wordFigure[1], wordFigure[1])
-end
-
-local function number_translatorFunc(num)
-    local numberPart = splitNumPart(num)
-    local result = {}
-    if numberPart.dot ~= "" then
-        table.insert(result,
-            { number2cnChar(numberPart.int, 0, { "万", "亿" }, { "〇", "一", "十", "点" }) .. number2zh(numberPart.dec, 0),
-                "〔数字小写〕" })
-        table.insert(result,
-            { number2cnChar(numberPart.int, 1, { "萬", "億" }, { "〇", "一", "十", "点" }) .. number2zh(numberPart.dec, 1),
-                "〔数字大写〕" })
-    else
-        table.insert(result, { number2cnChar(numberPart.int, 0, { "万", "亿" }, { "〇", "一", "十", "" }), "〔数字小写〕" })
-        table.insert(result, { number2cnChar(numberPart.int, 1, { "萬", "億" }, { "零", "壹", "拾", "" }), "〔数字大写〕" })
-    end
-    table.insert(result,
-        { number2cnChar(numberPart.int, 0) ..
-        decimal_func(numberPart.dec, { [1] = "角", [2] = "分", [3] = "厘", [4] = "毫" },
-            { [0] = "〇", "一", "二", "三", "四", "五", "六", "七", "八", "九" }), "〔金额小写〕" })
-
-    local number2cnCharInt = number2cnChar(numberPart.int, 1)
-    local number2cnCharDec = decimal_func(numberPart.dec, { [1] = "角", [2] = "分", [3] = "厘", [4] = "毫" }, { [0] = "零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖" })
-    if string.len(numberPart.int) > 4 and number2cnCharInt:find('^拾[壹贰叁肆伍陆柒捌玖]?') and number2cnCharInt:find('[万亿]')  then -- 简易地规避 utf8 匹配问题
-        local number2cnCharInt_var = number2cnCharInt:gsub('^拾', '壹拾')
-        table.insert(result, { number2cnCharInt_var .. number2cnCharDec , "〔金额大写〕"})
-        -- 会计书写要求 https://github.com/iDvel/rime-ice/issues/989
-    else
-        table.insert(result, { number2cnCharInt .. number2cnCharDec , "〔金额大写〕"})
-    end
-    return result
-end
-
-local function number_translator(input, seg, env)
-    -- 获取 recognizer/patterns/number 的第 2 个字符作为触发前缀
-    env.number_keyword = env.number_keyword or
-        env.engine.schema.config:get_string('recognizer/patterns/number'):sub(2, 2)
-    local str, num, numberPart
-    if env.number_keyword ~= '' and input:sub(1, 1) == env.number_keyword then
-        str = string.gsub(input, "^(%a+)", "")
-        numberPart = number_translatorFunc(str)
-        if str and #str > 0 and #numberPart > 0 then
-            for i = 1, #numberPart do
-                yield(Candidate(input, seg.start, seg._end, numberPart[i][1], numberPart[i][2]))
-            end
+-- 四位一组转换为中文
+local function group4(s, d, u)
+    local out, zero = {}, false
+    for i = 1, 4 do
+        local n = s:byte(i) - 48
+        if n == 0 then
+            zero = true
+        else
+            if zero and #out > 0 then out[#out + 1] = d[1] end
+            zero = false
+            out[#out + 1] = d[n + 1] .. u[5 - i]
         end
     end
+    return table.concat(out)
 end
 
--- print(#number_translatorFunc(3355.433))
-return number_translator
+-- 整数部分转中文，最多 12 位
+local function int2cn(int, upper)
+    if #int > 12 then return end
+    local d, u, big = DIGITS[upper + 1], UNITS[upper + 1], BIG[upper + 1]
+    int = ('0'):rep((4 - #int % 4) % 4) .. int
+    local groups = #int / 4
+    local out, zero = {}, false
+    for gi = 1, groups do
+        local s = int:sub(gi * 4 - 3, gi * 4)
+        local g = group4(s, d, u)
+        if g == '' then
+            zero = #out > 0
+        else
+            if #out > 0 and (zero or s:byte(1) == 48) then out[#out + 1] = d[1] end
+            zero = false
+            out[#out + 1] = g .. (big[groups - gi] or '')
+        end
+    end
+    local text = table.concat(out)
+    if text == '' then return d[1] end
+    if upper == 0 then text = text:gsub('^一十', '十') end
+    return text
+end
+
+-- 小数逐位转换
+local function dec2cn(dec, upper)
+    local d = DIGITS[upper + 1]
+    local out = {}
+    for i = 1, #dec do out[#out + 1] = d[dec:byte(i) - 47] end
+    return (table.concat(out):gsub(d[1] .. d[1] .. '+', d[1]))
+end
+
+-- 金额小数部分
+local function money_dec(dec, upper)
+    local d = DIGITS[upper + 1]
+    dec = dec:sub(1, 4):gsub('0+$', '')
+    if dec == '' then return '整' end
+    local out = {}
+    for i = 1, #dec do
+        local n = dec:byte(i) - 48
+        out[#out + 1] = n == 0 and d[1] or (d[n + 1] .. POS[i])
+    end
+    return (table.concat(out):gsub(d[1] .. d[1] .. '+', d[1]))
+end
+
+return function(input, seg)
+    if input:sub(1, 1) ~= KEYWORD then return end
+    local num = input:sub(2)
+    if not num:match('^%d*%.?%d*$') or not num:find('%d') then return end
+
+    local int, dec = num:match('^(%d*)%.?(%d*)$')
+    int = int == '' and '0' or int
+
+    local lower, upper = int2cn(int, 0), int2cn(int, 1)
+    if not lower then
+        yield(Candidate('number', seg.start, seg._end, '数值超限！', ''))
+        return
+    end
+
+    local function add(text, comment)
+        yield(Candidate('number', seg.start, seg._end, text, comment))
+    end
+    if num:find('.', 1, true) then
+        add(lower .. '点' .. dec2cn(dec, 0), '〔数字小写〕')
+        add(upper .. '点' .. dec2cn(dec, 1), '〔数字大写〕')
+    else
+        add(lower, '〔数字小写〕')
+        add(upper, '〔数字大写〕')
+    end
+    add(lower .. '元' .. money_dec(dec, 0), '〔金额小写〕')
+    add(upper .. '元' .. money_dec(dec, 1), '〔金额大写〕')
+end

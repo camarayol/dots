@@ -1,0 +1,19 @@
+schema:
+  schema_id: radical
+  name: radical
+  version: "2.0.0"
+
+translator:
+  dictionary: radical
+
+speller:
+  alphabet: "abcdefghijklmnopqrstuvwxyz;"
+  algebra:
+    __include: algebra_pinyin
+
+algebra_pinyin:
+  - xform/'//
+  - derive/^([nl])ue$/$1ve/
+  - derive/'([nl])ue$/'$1ve/
+  - derive/^([jqxy])u/$1v/
+  - derive/'([jqxy])u/'$1v/
