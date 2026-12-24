@@ -1,7 +1,7 @@
 local M = {
-    src = 'https://github.com/L3MON4D3/LuaSnip',
+    src     = 'https://github.com/L3MON4D3/LuaSnip',
     version = vim.version.range('*'),
-    events = { 'InsertEnter' },
+    events  = { 'InsertEnter' },
 }
 
 M.build = function(ev)
@@ -33,28 +33,7 @@ M.config = function()
 
     require('luasnip.loaders.from_lua').lazy_load { paths = vim.fn.stdpath('config') .. '/snippets' }
 
-    core.set_keymaps {
-        {
-            modes = { 'i', 's' }, lhs = '<Tab>',
-            rhs = function()
-                if luasnip.choice_active() then
-                    luasnip.change_choice(1)
-                else
-                    vim.api.nvim_feedkeys(vim.keycode('<Tab>'), 'n', false)
-                end
-            end
-        },
-        {
-            modes = { 'i', 's' }, lhs = '<Esc>',
-            rhs = function()
-                if luasnip.expand_or_jumpable() then
-                    luasnip.unlink_current()
-                else
-                    vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'n', false)
-                end
-            end
-        }
-    }
+    vim.api.nvim_create_user_command('LuaSnipEditSnippetFiles', require("luasnip.loaders").edit_snippet_files)
 end
 
 return M
