@@ -6,39 +6,6 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     end
 })
 
--- linux fcitx5-remote
-if core.hasfeature('linux') and not core.hasfeature('wsl') and vim.fn.executable('fcitx5-remote') then
-    vim.api.nvim_create_autocmd('InsertLeave', {
-        group = vim.api.nvim_create_augroup('core.FcitxRemote', { clear = true }),
-        callback = function()
-            if tonumber(vim.fn.system('fcitx5-remote')) == 2 then
-                vim.fn.system('fcitx5-remote -c')
-            end
-        end
-    })
-end
-
--- windows weasel
-if core.hasfeature('win32') and vim.fn.executable('WeaselServer.exe') then
-    vim.api.nvim_create_autocmd('InsertLeave', {
-        group = vim.api.nvim_create_augroup('core.WeaselServer', { clear = true }),
-        callback = function()
-            vim.fn.system('WeaselServer.exe /ascii')
-        end
-    })
-end
-
--- macos squirrel
-if core.hasfeature('mac') and vim.fn.executable('Squirrel') then
-    vim.api.nvim_create_autocmd('ModeChanged', {
-        pattern = 'i:n',
-        group = vim.api.nvim_create_augroup('core.Squirrel', { clear = true }),
-        callback = function()
-            vim.fn.system('Squirrel --ascii')
-        end
-    })
-end
-
 -- multicursor
 vim.api.nvim_create_autocmd('ModeChanged', {
     group = vim.api.nvim_create_augroup("core.MultiCursorHl", { clear = true }),
