@@ -297,12 +297,12 @@ vim.api.nvim_create_autocmd('DiagnosticChanged', {
 
 vim.api.nvim_create_autocmd({ 'BufWritePost', 'BufFilePost', 'FileChangedShellPost' }, {
     group = group,
-    callback = function(ev)
+    callback = vim.schedule_wrap(function(ev)
         if ev.buf ~= vim.api.nvim_get_current_buf() then return end
 
         components.update { 'filename', 'filesize', 'encoding', 'fileformat' }
         vim.cmd.redrawstatus()
-    end
+    end)
 })
 
 vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
