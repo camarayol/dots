@@ -757,33 +757,21 @@ local function find_pair(char)
     return split_selection(selection, surround_delete_pattern(opts, char))
 end
 
---- Finds the innermost pair that contains the cursor.
---- Unlike `find_pair`, this does not ask for a delimiter: it tries every pair type and keeps the smallest enclosing range.
---- @return { left: table, right: table }?
-local function find_nearest_pair()
+--- Finds the innermost pair delimiter (e.g. `{`, `"`) around the cursor.
+--- @return string?
+local function find_nearest_pair_char()
     local cursor = pos_to_index(get_curpos())
     local nearest, nearest_size
 
     for _, opts in ipairs(M.pairs) do
-        repeat
-            if not opts.motion then break end
-
-            local selection = text_object_selection(opts.motion)
-            if not selection then break end
-
-            local delimiters = split_selection(selection, '^(.)().-(.)()$')
-            if not delimiters then break end
-
-            local left_index = pos_to_index(delimiters.left.first_pos)
-            local right_index = pos_to_index(delimiters.right.last_pos)
-
-            if cursor < left_index or cursor > right_index then break end
-
-            local size = right_index - left_index
-            if not nearest_size or size < nearest_size then
-                nearest, nearest_size = delimiters, size
+        local sel = opts.motion and text_object_selection(opts.motion)
+        if sel then
+            local left, right = pos_to_index(sel.first_pos), pos_to_index(sel.last_pos)
+            local size = right - left
+            if cursor >= left and cursor <= right and (not nearest_size or size < nearest_size) then
+                nearest, nearest_size = opts.motion:sub(2, 2), size
             end
-        until true
+        end
     end
 
     return nearest
@@ -885,25 +873,6 @@ local function surround_block(first_pos, last_pos, curswant, delimiters)
             insert_text({ lnum, left_col }, delimiters[1])
         end
     end
-end
-
---- Delete the content of, or the whole of, the innermost pair around the cursor.
-local function delete_nearest_pair(inside)
-    local pair = find_nearest_pair()
-    if not pair then return end
-
-    if inside then
-        -- Keep both delimiters and remove everything between them.
-        vim.api.nvim_buf_set_text(0, pair.left.last_pos[1] - 1, pair.left.last_pos[2],
-            pair.right.first_pos[1] - 1, pair.right.first_pos[2] - 1, {})
-    else
-        -- Remove the pair and everything inside it, leaving any outer pair.
-        vim.api.nvim_buf_set_text(0, pair.left.first_pos[1] - 1, pair.left.first_pos[2] - 1,
-            pair.right.last_pos[1] - 1, pair.right.last_pos[2], {})
-    end
-
-    indent_lines(pair.left.first_pos[1], pair.right.first_pos[1])
-    set_curpos(pair.left.first_pos)
 end
 
 --- delete surround pairs
@@ -1028,9 +997,25 @@ core.sk('n', 'cs', function()
     return 'g@l'
 end, { expr = true, desc = 'Change surround pair' })
 
-core.sk('n', 'dim', function() delete_nearest_pair(true) end, { desc = 'Delete inside nearest pair' })
+core.sk('n', 'dim', function()
+    local char = find_nearest_pair_char()
+    if char then vim.cmd.normal({ args = { 'di' .. char }, bang = true }) end
+end, { desc = 'Delete inside nearest pair' })
 
-core.sk('n', 'dam', function() delete_nearest_pair(false) end, { desc = 'Delete nearest pair' })
+core.sk('n', 'dam', function()
+    local char = find_nearest_pair_char()
+    if char then vim.cmd.normal({ args = { 'da' .. char }, bang = true }) end
+end, { desc = 'Delete nearest pair' })
+
+core.sk('n', 'vim', function()
+    local char = find_nearest_pair_char()
+    if char then vim.cmd.normal({ args = { 'vi' .. char }, bang = true }) end
+end, { desc = 'Select inside nearest pair' })
+
+core.sk('n', 'vam', function()
+    local char = find_nearest_pair_char()
+    if char then vim.cmd.normal({ args = { 'va' .. char }, bang = true }) end
+end, { desc = 'Select nearest pair' })
 
 core.sk('x', 'S', surround_add_visual, { desc = 'Add surround pair' })
 --- <==== surround keymaps

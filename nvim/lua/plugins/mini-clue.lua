@@ -21,6 +21,7 @@ M.config = vim.schedule_wrap(function()
             { mode = 'n',          keys = ']' },
             { mode = 'n',          keys = 'm' },
             { mode = 'n',          keys = 'd' },
+            { mode = 'n',          keys = 'v' },
             { mode = 'x',          keys = 'i' },
             { mode = 'x',          keys = 'a' },
             { mode = { 'i', 'c' }, keys = '<C-r>' },
@@ -41,6 +42,15 @@ M.config = vim.schedule_wrap(function()
                 { mode = 'n', keys = 'dab', desc = 'Delete a `(` `)` block' },
                 { mode = 'n', keys = 'diB', desc = 'Delete inner `{` `}` block' },
                 { mode = 'n', keys = 'daB', desc = 'Delete a `{` `}` block' },
+
+                { mode = 'n', keys = 'viw', desc = 'Select inner word' },
+                { mode = 'n', keys = 'vaw', desc = 'Select a word' },
+                { mode = 'n', keys = 'viW', desc = 'Select inner WORD' },
+                { mode = 'n', keys = 'vaW', desc = 'Select a WORD' },
+                { mode = 'n', keys = 'vib', desc = 'Select inner `(` `)` block' },
+                { mode = 'n', keys = 'vab', desc = 'Select a `(` `)` block' },
+                { mode = 'n', keys = 'viB', desc = 'Select inner `{` `}` block' },
+                { mode = 'n', keys = 'vaB', desc = 'Select a `{` `}` block' },
             }
         }
     }
