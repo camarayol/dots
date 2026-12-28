@@ -141,26 +141,17 @@ core.sk('x', '<C-y>', function()
     vim.notify(path .. '\n\nadded to clipboard.')
 end)
 
-core.sk('x', 'rn', '', {
-    callback = function()
-        local pattern = core.get_visual_text()
-        if pattern == '' then return end
-        string.gsub(pattern, '/', '\\/')
+core.sk('x', 'rn', function()
+    local pattern = core.get_visual_text()
+    if pattern == '' then return end
 
-        local newstring = ''
-        core.create_once_cursor_window {
-            winopts = { title = 'Substitute', title_pos = 'center' },
-            on_open = function()
-                vim.cmd('startinsert!')
-            end,
-            on_exec = function()
-                newstring = vim.api.nvim_get_current_line()
-            end,
-            on_exit = function()
-                vim.cmd('stopinsert')
-                local command = string.format(':%%s/%s/%s/gc', pattern, newstring:gsub('/', '\\/'))
-                vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(command, true, false, true), 'n', false)
-            end
-        }
-    end
-})
+    vim.ui.input({ prompt = 'Substitute: ', default = pattern }, function(newstring)
+        if newstring == nil then return end
+
+        local search  = '\\V' .. vim.fn.escape(pattern, '/\\|')
+        local replace = vim.fn.escape(newstring, '/\\|&~')
+
+        vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(
+            (':%%s/%s/%s/gc'):format(search, replace), true, false, true), 'n', false)
+    end)
+end)
