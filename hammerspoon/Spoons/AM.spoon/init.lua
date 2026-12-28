@@ -59,6 +59,13 @@ function am.onTitleClicked()
 end
 
 function am.togglePlayPause()
+    -- local ok, result = hs.osascript.applescript([[
+    --     tell application "Apple Music" to playpause
+    -- ]])
+    --
+    -- if not ok then
+    --     am.logger.w('togglePlayPause failed. result: ', tostring(result))
+    -- end
     hs.eventtap.event.newSystemKeyEvent("PLAY", true):post()
     hs.eventtap.event.newSystemKeyEvent("PLAY", false):post()
 end
