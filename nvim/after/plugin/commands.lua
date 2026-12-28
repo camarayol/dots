@@ -2,7 +2,7 @@
 vim.api.nvim_create_autocmd('TextYankPost', {
     group = vim.api.nvim_create_augroup('core.TextYankPost', { clear = true }),
     callback = function()
-        vim.hl.on_yank { higroup = 'Search', timeout = 100 }
+        vim.hl.hl_op { higroup = 'Search', timeout = 100 }
     end
 })
 

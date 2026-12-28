@@ -23,7 +23,6 @@ M.config = function()
         input    = { icon = '' },
         lazygit  = { configure = false },
         explorer = { trash = true, replace_netrw = true },
-        notifier = { style = 'compact', top_down = false },
         picker   = {
             actions = {
                 qflist = function(picker)
@@ -124,7 +123,6 @@ M.config = function()
                                 ['u']         = 'explorer_update',
                                 ['<C-c>']     = 'tcd',
                                 ['<Leader>/'] = 'picker_grep',
-                                ['<Leader>t'] = 'terminal',
                                 ['.']         = 'explorer_focus',
                                 ['I']         = 'toggle_ignored',
                                 ['H']         = 'toggle_hidden',
@@ -181,21 +179,6 @@ M.config = function()
     core.hl {
         ['SnacksPickerGitStatusUntracked'] = { link = 'Added' }
     }
-
-    vim.api.nvim_create_autocmd('LspProgress', {
-        group = vim.api.nvim_create_augroup('snacks.LspProgress', { clear = true }),
-        callback = function(ev)
-            local client = vim.lsp.get_client_by_id(ev.data.client_id)
-            if not client then return end
-
-            local done = ev.data.params.value.kind == 'end'
-            vim.notify(vim.lsp.status(), vim.log.levels.INFO, {
-                id      = ev.data.client_id,
-                title   = client.name,
-                timeout = done and 3000 or false,
-            })
-        end
-    })
 end
 
 return M

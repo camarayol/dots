@@ -33,6 +33,27 @@ vim.api.nvim_create_autocmd('LspAttach', {
     callback = LspAttach
 })
 
+vim.api.nvim_create_autocmd('LspProgress', {
+    group = vim.api.nvim_create_augroup('core.LspProgress', { clear = true }),
+    callback = function(ev)
+        local value  = ev.data.params.value
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+
+        if not client or type(value) ~= 'table' then return end
+
+        local id = ('%s.%d.%s'):format(client.name, ev.data.client_id, tostring(ev.data.params.token))
+
+        vim.api.nvim_echo({ { value.title, 'Comment' } }, false, {
+            id      = id,
+            source  = id,
+            kind    = 'progress',
+            title   = client.name,
+            status  = value.kind == 'end' and 'success' or 'running',
+            percent = type(value.percentage) == 'number' and value.percentage or nil,
+        })
+    end
+})
+
 vim.schedule(function()
     vim.lsp.enable { 'lua_ls', 'rust_analyzer', 'clangd', 'tinymist', 'gdscript' }
 end)

@@ -103,6 +103,7 @@ core.set_options {
     }
 }
 
+---@diagnostic disable-next-line: param-type-mismatch
 vim.opt.fillchars:append { diff = ' ', eob = ' ', fold = ' ' }
 
 vim.schedule(function()
@@ -124,3 +125,18 @@ vim.schedule(function()
 
     vim.treesitter.language.register('json5', 'json')
 end)
+
+---@diagnostic disable-next-line: param-type-mismatch
+vim.opt.messagesopt:append { 'maxheight:50', 'pager:<CR>', 'timeout:2000' }
+
+require('vim._core.ui2').enable({
+    enable = true,
+    msg = {
+        targets = {
+            progress = 'msg',
+        },
+        dialog = { height = 0.5 },
+        msg    = { height = 0.5 },
+        pager  = { height = 0.9 },
+    },
+})
