@@ -35,26 +35,16 @@ M.config = function()
         signature = { enabled = true },
         keymap = {
             preset     = 'none',
-            ['<Esc>']  = {
-                'hide',
-                function()
-                    if require('luasnip').in_snippet() then
-                        vim.schedule(function() require('luasnip').unlink_current() end)
-                        return true
-                    end
-                end,
-                'fallback',
-            },
+            ['<Esc>']  = { 'hide', 'fallback' },
             ['<M-l>']  = { 'show', 'show_documentation', 'hide_documentation' },
-
             ['<Tab>']  = {
-                function()
+                function(cmp)
                     if require('luasnip').choice_active() then
                         vim.schedule(function() require('luasnip').change_choice(1) end)
                         return true
                     end
+                    return cmp.snippet_active() and cmp.accept() or cmp.select_and_accept()
                 end,
-                function(cmp) return cmp.snippet_active() and cmp.accept() or cmp.select_and_accept() end,
                 -- fallback will trigger <C-i> keymaps
                 function() return vim.keycode('<Tab>') end
             },

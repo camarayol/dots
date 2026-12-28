@@ -31,6 +31,16 @@ M.config = function()
         }
     }
 
+    vim.api.nvim_create_autocmd('InsertLeave', {
+        group = vim.api.nvim_create_augroup('luasnip.InsertLeave', { clear = true }),
+        callback = function(ev)
+            local nodes = require('luasnip.session').current_nodes
+            while nodes[ev.buf] do
+                luasnip.unlink_current()
+            end
+        end
+    })
+
     require('luasnip.loaders.from_lua').lazy_load { paths = vim.fn.stdpath('config') .. '/snippets' }
 
     vim.api.nvim_create_user_command('LuaSnipEditSnippetFiles', require("luasnip.loaders").edit_snippet_files)
