@@ -100,6 +100,28 @@ local components = {
         end
     },
 
+    --- gitsigns.nvim
+    hunkcount = {
+        text = '',
+        hl = { add = 'Added', change = 'Changed', delete = 'Removed' },
+        update = function(self)
+            if vim.wo.diff or vim.bo.buftype ~= '' or not vim.b.gitsigns_status_dict then return end
+
+            local cache = require('gitsigns.cache')
+            local hunks = require('gitsigns.hunks')
+
+            local bcache = cache.cache[vim.api.nvim_get_current_buf()]
+
+            if not bcache or not bcache.hunks or #bcache.hunks == 0 then return end
+
+            local hunk, index = hunks.find_hunk(vim.fn.line('.'), bcache.hunks, vim.fn.line('$'))
+
+            if index then
+                self.text = hl_text_format(string.format('[%d/%d]', index, #bcache.hunks), self.hl[hunk.type])
+            end
+        end
+    },
+
     diagnostics = {
         text = '',
         update = function(self)
@@ -290,6 +312,7 @@ vim.api.nvim_create_autocmd('DiagnosticChanged', {
     group = group,
     callback = vim.schedule_wrap(function(ev)
         if ev.buf ~= vim.api.nvim_get_current_buf() then return end
+
         components.update { 'diagnostics' }
         vim.cmd.redrawstatus()
     end)
@@ -308,7 +331,7 @@ vim.api.nvim_create_autocmd({ 'BufWritePost', 'BufFilePost', 'FileChangedShellPo
 vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
     group = group,
     callback = function(ev)
-        components.update { 'location', 'progress', 'searchcount', 'selectioncount' }
+        components.update { 'location', 'progress', 'searchcount', 'selectioncount', 'hunkcount' }
     end
 })
 
@@ -318,7 +341,7 @@ vim.api.nvim_create_autocmd('User', {
     callback = function(ev)
         local buffer = ev.data and ev.data.buffer
         if buffer == vim.api.nvim_get_current_buf() then
-            components.update { 'branch', 'diff' }
+            components.update { 'branch', 'diff', 'hunkcount' }
             vim.cmd.redrawstatus()
         end
     end
@@ -338,9 +361,9 @@ vim.api.nvim_create_autocmd('User', {
 components.update()
 
 function core.statusline()
-    return components.compile { 'mode', 'branch', 'diff', 'diagnostics', 'filename' }
+    return components.compile { 'mode', 'branch', 'diff', 'hunkcount', 'diagnostics', 'filename' }
            .. '%=' ..
-           components.compile { 'filesize', 'filetype', 'encoding', 'fileformat', 'location', 'progress', 'searchcount', 'selectioncount', }
+           components.compile { 'filesize', 'filetype', 'encoding', 'fileformat', 'location', 'progress', 'searchcount', 'selectioncount' }
 end
 
 vim.go.statusline = '%{%v:lua.core.statusline()%}'
